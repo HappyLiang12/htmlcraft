@@ -408,10 +408,15 @@ export async function startHost(options: HostOptions): Promise<HostHandle> {
     await next();
   });
 
-  function deckUnreadable(): { error: string; message: string } {
+  function deckUnreadable(): {
+    error: string;
+    message: string;
+    filePath: string;
+  } {
     return {
       error: 'deck-unreadable',
-      message: `Could not read ${filePath}. Restore the deck file or stop the host with "htmlcraft stop".`
+      message: `Could not read ${filePath}. Restore the deck file or stop the host with "htmlcraft stop".`,
+      filePath
     };
   }
 

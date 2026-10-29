@@ -1233,7 +1233,8 @@ describe('host', () => {
     );
     expect(await deckResponse.json()).toEqual({
       error: 'deck-unreadable',
-      message: expect.stringContaining(ctx.deckPath)
+      message: expect.stringContaining(ctx.deckPath),
+      filePath: ctx.deckPath
     });
 
     // Health never reads the deck, so a missing file cannot turn a running
@@ -1263,7 +1264,8 @@ describe('host', () => {
     expect(putResponse.status).toBe(500);
     expect(await putResponse.json()).toEqual({
       error: 'deck-unreadable',
-      message: expect.stringContaining(ctx.deckPath)
+      message: expect.stringContaining(ctx.deckPath),
+      filePath: ctx.deckPath
     });
     await expect(readFile(ctx.deckPath, 'utf8')).rejects.toMatchObject({
       code: 'ENOENT'
