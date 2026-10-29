@@ -46,6 +46,7 @@ export const zhHans: Record<MessageKey, string> = {
   'path.saveIncomplete': '保存未完成，无法打开另一个文件。',
   'path.unauthorized': '未授权，请刷新页面。',
   'path.unreadable': '无法读取文件。',
+  'path.unreadableAt': '无法读取 {path}。请恢复该文件，或在上方打开其他演示文稿。',
   'insert.group': '插入对象',
   'insert.text': '文字',
   'insert.shape': '形状',

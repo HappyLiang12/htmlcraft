@@ -46,6 +46,7 @@ export const zhHant: Record<MessageKey, string> = {
   'path.saveIncomplete': '儲存未完成，無法開啟另一個檔案。',
   'path.unauthorized': '未授權，請重新整理頁面。',
   'path.unreadable': '無法讀取檔案。',
+  'path.unreadableAt': '無法讀取 {path}。請還原該檔案，或在上方開啟其他簡報。',
   'insert.group': '插入物件',
   'insert.text': '文字',
   'insert.shape': '形狀',

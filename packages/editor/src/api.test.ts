@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DeckRevisionEvent } from './live-sync';
 import {
+  DeckAuthError,
   DeckConflictError,
   deckEventsUrl,
   exportDeck,
@@ -16,6 +17,16 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: { 'content-type': 'application/json' }
   });
+}
+
+/** Resolves only with the deck-load rejection, so its fields stay typed. */
+async function fetchDeckRejection(): Promise<DeckAuthError> {
+  try {
+    await fetchDeck();
+  } catch (cause) {
+    return cause as DeckAuthError;
+  }
+  throw new Error('fetchDeck resolved unexpectedly');
 }
 
 afterEach(() => {
@@ -36,6 +47,54 @@ describe('host API authentication', () => {
     await fetchDeck();
 
     expect(fetchMock).toHaveBeenCalledWith('/api/deck');
+  });
+
+  it('carries the host code and deck path from an unreadable deck', async () => {
+    const deckPath = 'C:\\decks\\options.html';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse(
+          {
+            error: 'deck-unreadable',
+            message: `Could not read ${deckPath}. Restore the deck file.`,
+            filePath: deckPath
+          },
+          500
+        )
+      )
+    );
+
+    const error = await fetchDeckRejection();
+
+    expect(error).toBeInstanceOf(DeckAuthError);
+    expect(error.status).toBe(500);
+    expect(error.code).toBe('deck-unreadable');
+    expect(error.filePath).toBe(deckPath);
+  });
+
+  it('reports an expired bootstrap without inventing a deck path', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ error: 'unauthorized' }, 401))
+    );
+
+    const error = await fetchDeckRejection();
+
+    expect(error.code).toBe('unauthorized');
+    expect(error.filePath).toBeUndefined();
+  });
+
+  it('keeps no code when the failure body is not JSON', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('<h1>boom</h1>', { status: 500 }))
+    );
+
+    const error = await fetchDeckRejection();
+
+    expect(error.code).toBe('');
+    expect(error.message).not.toContain('boom');
   });
 
   it('saves without an authorization header', async () => {

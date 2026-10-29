@@ -207,3 +207,29 @@ changes.
 - **Open question for approval:** whether the host should also add `filePath` to
   the 401 page path, which today is HTML rather than JSON. Not in scope;
   awaiting direction.
+
+## 7. Implementation notes, as built 2026-10-29
+
+Deviations from section 3, recorded here so the document matches the branch:
+
+- The mapping is applied in `use-deck-controller.ts`'s `load` catch, not in the
+  `App.tsx` boot catch. That catch is where the displayed string is created, and
+  the controller already localizes its own error text (`translate`), so the boot
+  catch needed no change and the empty-document recovery for 401 stayed
+  untouched. `App.tsx`'s `openErrorMessage` now delegates to the shared table,
+  which removes the duplicate switch and the duplicate `bootstrapOrigin`.
+- Verification of acceptance criterion 5 exposed a second blocker that section 3
+  did not know about: `App.tsx` `openDeckAtPath` returned before the request
+  whenever `state.error` was set, which is exactly the load-failed state. The
+  guard now blocks only on a conflict or a non-`load-error` failure. This is
+  outside the originally approved scope and is unverified in a browser: the
+  local environment cannot focus or type in the field, so the reasoning is
+  program-level, not observed.
+- Acceptance criteria 1, 2 (English), 3, 4, 6 and 7 are green locally except 6,
+  which is unit-covered only. Criterion 5 is unverified locally.
+- `e2e/load-error.spec.ts` has never been executed. Playwright 1.64.1 requires
+  `chromium_headless_shell-1248`, absent from this machine; the unmodified
+  `main` checkout fails the same way on `packages/core/test/objects-browser.test.ts`.
+  `editor-load-error` therefore stays `planned` in `docs/features.json` until
+  the spec runs green, because `AGENTS.md:37` forbids claiming coverage that has
+  not been confirmed.

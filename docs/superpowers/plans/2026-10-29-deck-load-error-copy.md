@@ -178,3 +178,34 @@ Files: `e2e/load-error.spec.ts` (new), `docs/features.json`.
 | 5 path field recovers a moved deck | Task 5 E2E rebind step |
 | 6 no token in `deck-already-open` | Task 2 unit, existing `bootstrapOrigin` rule |
 | 7 autosave/conflict/live-sync green | Task 6 full `verify`, hosted E2E lane |
+
+## Status as of 2026-10-29
+
+Every command below was run with the pipeline exit code preserved; the numbers
+are observed output, not expectations.
+
+- Task 1 — done. RED: `1 failed | 66 passed | 1 skipped` on
+  `test/server.test.ts`, failing on the missing `filePath`. GREEN after adding
+  the field; `@htmlppt/host` then `6 passed (6)`.
+- Task 2 — done. RED: `Failed to resolve import "./host-error"`. GREEN: editor
+  `37 passed (37)`. `path.unreadableAt` added to all three catalogs;
+  `openErrorMessage` and `bootstrapOrigin` moved into `host-error.ts`.
+- Task 3 — done. RED: three `expected undefined to be ...` assertion failures.
+  GREEN: `api.test.ts` passes.
+- Task 4 — done with the deviation recorded in spec section 7: the mapping is
+  applied in `use-deck-controller.ts`'s `load` catch, and the extra
+  `openDeckAtPath` guard relaxation in `App.tsx` is **not browser-verified**.
+- Task 5 — spec written, `editor-load-error` registered as `planned`, **never
+  executed**: Playwright 1.64.1 needs `chromium_headless_shell-1248`, which is
+  absent. The unmodified `main` checkout fails identically on
+  `packages/core/test/objects-browser.test.ts`, so this is an environment gap.
+- Task 6 — partial. Passed: `lint`, `lint:deps`, `typecheck`, `test:matrix`
+  (`25 active, 26 tagged`), `@htmlppt/editor` unit, and all four integration
+  lanes (`host 6`, `mcp 7`, `cli 2`, `renderer 1`). `npm run verify:fast` cannot
+  pass on this machine because the core unit lane needs the missing browser, so
+  the single full `npm run verify` this plan requires has **not** been run.
+  Manual exercise used an isolated host (temp `HTMLPPT_HOME`, port 63193) and
+  showed `Could not read C:\Users\liangha\AppData\Local\Temp\hp-verify\decks\a.html.
+  Restore the file, or open another deck above.` with the status `Load failed`.
+- Not started: nothing else in this plan. The autosave guard from spec section 6
+  remains a follow-up.

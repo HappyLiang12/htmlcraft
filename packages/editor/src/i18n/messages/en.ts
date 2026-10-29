@@ -44,6 +44,7 @@ export const en = {
   'path.saveIncomplete': 'The save did not finish, so another file cannot be opened.',
   'path.unauthorized': 'Not authorized. Refresh the page.',
   'path.unreadable': 'Could not read the file.',
+  'path.unreadableAt': 'Could not read {path}. Restore the file, or open another deck above.',
   'insert.group': 'Insert object',
   'insert.text': 'Text',
   'insert.shape': 'Shape',

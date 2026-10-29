@@ -35,18 +35,35 @@ export type ExportFormat = 'html' | 'pdf' | 'png';
 
 export class DeckAuthError extends Error {
   readonly status: number;
+  readonly code: string;
+  readonly filePath?: string;
 
-  constructor(status: number) {
+  constructor(status: number, code = '', filePath?: string) {
     super(`Failed to load deck (${status})`);
     this.name = 'DeckAuthError';
     this.status = status;
+    this.code = code;
+    this.filePath = filePath;
   }
 }
 
 export async function fetchDeck(): Promise<DeckResponse> {
   const response = await fetch('/api/deck');
   if (!response.ok) {
-    throw new DeckAuthError(response.status);
+    // The host names the deck it failed to read, so carry the code and path
+    // instead of the body: the body must never reach the screen.
+    const { payload } = await readErrorPayload(response);
+    const body =
+      payload !== null && typeof payload === 'object'
+        ? (payload as { error?: unknown; filePath?: unknown })
+        : {};
+    throw new DeckAuthError(
+      response.status,
+      typeof body.error === 'string' ? body.error : '',
+      typeof body.filePath === 'string' && body.filePath
+        ? body.filePath
+        : undefined
+    );
   }
   return (await response.json()) as DeckResponse;
 }

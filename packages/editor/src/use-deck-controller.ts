@@ -12,6 +12,7 @@ import {
   type DeckResponse
 } from './api';
 import { History, type HistoryEntry } from './history';
+import { loadFailureMessage } from './host-error';
 import {
   AUTOSAVE_DELAY_MS,
   createAutosave,
@@ -477,10 +478,13 @@ export function useDeckController(
           error: ''
         });
       } catch (cause) {
-        update({ status: 'load-error', error: toMessage(cause) });
+        update({
+          status: 'load-error',
+          error: loadFailureMessage(cause, translate)
+        });
       }
     },
-    [update]
+    [translate, update]
   );
 
   const applyExternal = useCallback(

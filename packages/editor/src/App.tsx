@@ -81,6 +81,7 @@ import {
   type DeckPersistence,
   type ExportFormat
 } from './api';
+import { hostErrorMessage } from './host-error';
 import { pickHtmlFile } from './file-picker';
 import {
   deleteDraft,
@@ -523,41 +524,8 @@ function nestedElementState(
   };
 }
 
-/** The bootstrap URL carries the session token; never echo it to the user. */
-function bootstrapOrigin(url: string | undefined): string {
-  if (!url) return '';
-  try {
-    return new URL(url).origin;
-  } catch {
-    return '';
-  }
-}
-
 function openErrorMessage(error: DeckOpenError, t: Translator): string {
-  switch (error.code) {
-    case 'invalid-path':
-      return t('path.invalid');
-    case 'not-found':
-      return t('path.notFound');
-    case 'unsupported-extension':
-      return t('path.extension');
-    case 'invalid-deck':
-      return t('path.invalidDeck');
-    case 'unauthorized':
-      return t('path.unauthorized');
-    case 'host-closing':
-      return t('path.hostClosing');
-    case 'deck-unreadable':
-      return t('path.unreadable');
-    case 'deck-already-open': {
-      const origin = bootstrapOrigin(error.url);
-      return origin
-        ? t('path.alreadyOpen', { url: origin })
-        : t('path.alreadyOpenOther');
-    }
-    default:
-      return error.message || t('path.openFailed');
-  }
+  return hostErrorMessage(error, t, t('path.openFailed'));
 }
 
 export function App() {
@@ -1718,7 +1686,15 @@ export function App() {
           setOpenDeckError(t('path.saveIncomplete'));
           return;
         }
-        if (stateRef.current.conflict || stateRef.current.error) return;
+        // A deck that never loaded has nothing to protect, so its load error
+        // must not block the rebind that recovers from a moved file. A save
+        // error or a conflict still refuses to replace the document.
+        if (
+          stateRef.current.conflict ||
+          (stateRef.current.error && stateRef.current.status !== 'load-error')
+        ) {
+          return;
+        }
         const opened = await openDeck(input);
         await actions.load(opened);
         // load reports failure as state, and its update may still be waiting
