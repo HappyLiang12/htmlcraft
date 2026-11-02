@@ -193,12 +193,15 @@ are observed output, not expectations.
 - Task 3 — done. RED: three `expected undefined to be ...` assertion failures.
   GREEN: `api.test.ts` passes.
 - Task 4 — done with the deviation recorded in spec section 7: the mapping is
-  applied in `use-deck-controller.ts`'s `load` catch, and the extra
-  `openDeckAtPath` guard relaxation in `App.tsx` is **not browser-verified**.
-- Task 5 — spec written, `editor-load-error` registered as `planned`, **never
-  executed**: Playwright 1.64.1 needs `chromium_headless_shell-1248`, which is
-  absent. The unmodified `main` checkout fails identically on
-  `packages/core/test/objects-browser.test.ts`, so this is an environment gap.
+  applied in `use-deck-controller.ts`'s `load` catch. The extra
+  `openDeckAtPath` guard relaxation is proven by experiment: restoring the
+  original guard makes the E2E rebind assertion fail, keeping it makes the suite
+  pass.
+- Task 5 — done. `editor-load-error` registered as `active`, spec executed with
+  `3 passed (17.6 s)`. Playwright 1.64.1 needs `chromium_headless_shell-1248`;
+  it was installed with `NODE_EXTRA_CA_CERTS` set to a bundle exported from the
+  Windows certificate stores, because the corporate proxy intercepts the CDN and
+  Node does not read that store. Verification stayed enabled.
 - Task 6 — partial. Passed: `lint`, `lint:deps`, `typecheck`, `test:matrix`
   (`25 active, 26 tagged`), `@htmlppt/editor` unit, and all four integration
   lanes (`host 6`, `mcp 7`, `cli 2`, `renderer 1`). `npm run verify:fast` cannot

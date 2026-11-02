@@ -225,11 +225,19 @@ Deviations from section 3, recorded here so the document matches the branch:
   outside the originally approved scope and is unverified in a browser: the
   local environment cannot focus or type in the field, so the reasoning is
   program-level, not observed.
-- Acceptance criteria 1, 2 (English), 3, 4, 6 and 7 are green locally except 6,
-  which is unit-covered only. Criterion 5 is unverified locally.
-- `e2e/load-error.spec.ts` has never been executed. Playwright 1.64.1 requires
-  `chromium_headless_shell-1248`, absent from this machine; the unmodified
-  `main` checkout fails the same way on `packages/core/test/objects-browser.test.ts`.
-  `editor-load-error` therefore stays `planned` in `docs/features.json` until
-  the spec runs green, because `AGENTS.md:37` forbids claiming coverage that has
-  not been confirmed.
+- Acceptance criteria 1 through 7 are green locally. Criterion 1 and 3 are also
+  observed in a real browser: an isolated host (temporary `HTMLPPT_HOME`, port
+  63193) showed `Could not read …\a.html. Restore the file, or open another deck
+  above.` with the toolbar status `Load failed`.
+- The `openDeckAtPath` guard relaxation is proven, not inferred. With the guard
+  restored to its original one-line form, `e2e/load-error.spec.ts` fails at the
+  rebind assertion (`errorBar` resolves to 1 element where 0 was expected); with
+  the relaxation, all three specs pass. The host itself never refused: the
+  blocked request was client-side, before `POST /api/open`.
+- `e2e/load-error.spec.ts` runs `3 passed (17.6 s)` and `editor-load-error` is
+  therefore registered `active` in `docs/features.json`.
+- Environment note: Playwright 1.64.1 needs `chromium_headless_shell-1248`,
+  which this machine lacked, and the download was intercepted
+  (`SELF_SIGNED_CERT_IN_CHAIN`). Windows already trusts the chain, so the fix is
+  `NODE_EXTRA_CA_CERTS` pointed at a bundle exported from the local machine
+  certificate stores; TLS verification stays on.
