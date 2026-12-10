@@ -234,8 +234,15 @@ Deviations from section 3, recorded here so the document matches the branch:
   rebind assertion (`errorBar` resolves to 1 element where 0 was expected); with
   the relaxation, all three specs pass. The host itself never refused: the
   blocked request was client-side, before `POST /api/open`.
+- A third pass over the same defect class (2026-12-10, after rebasing onto the
+  `htmlcraft` rename) found a second copy of that guard: `pickDeck` returned on
+  any `state.error` too, so the chooser button in the same toolbar row as the
+  error also refused a moved deck. It now shares the `openDeckAtPath` condition.
+  Acceptance criterion 5 therefore covers both recovery affordances, and
+  `e2e/load-error.spec.ts` carries a fourth case for the chooser.
 - `e2e/load-error.spec.ts` runs `3 passed (17.6 s)` and `editor-load-error` is
-  therefore registered `active` in `docs/features.json`.
+  therefore registered `active` in `docs/features.json`. The count is superseded
+  by the chooser case in the bullet above, which makes it four.
 - Environment note: Playwright 1.64.1 needs `chromium_headless_shell-1248`,
   which this machine lacked, and the download was intercepted
   (`SELF_SIGNED_CERT_IN_CHAIN`). Windows already trusts the chain, so the fix is

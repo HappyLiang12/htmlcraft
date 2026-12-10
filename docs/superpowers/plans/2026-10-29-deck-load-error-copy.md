@@ -212,3 +212,25 @@ are observed output, not expectations.
   Restore the file, or open another deck above.` with the status `Load failed`.
 - Not started: nothing else in this plan. The autosave guard from spec section 6
   remains a follow-up.
+
+## Status as of 2026-12-10
+
+- Rebased onto `6f2f2c8`, the head that renamed the product to `htmlcraft`
+  (`HTMLCRAFT_HOME`, `HTMLCRAFT_URL`, CLI prose). Conflicts were limited to
+  `packages/host/src/server.ts` (main already interpolated the path into the
+  unreadable message and renamed the command in it; the branch adds the
+  `filePath` field) and `docs/features.json` (two appended feature entries).
+  `packages/editor/src/i18n/messages/*` merged cleanly.
+- Second guard site found and fixed. The 2026-10-29 change relaxed only
+  `openDeckAtPath`; `pickDeck` carried the same `conflict || error` return, so
+  the chooser button next to the error still refused a moved deck. Both sites now
+  use one condition. `saveNow` is safe in that state because it returns when no
+  master document is loaded, and a load failure keeps the master it already had,
+  so the file it writes is real content rather than an empty document.
+- `e2e/load-error.spec.ts` runs `4 passed (30.4 s)`. The added case drives the
+  hidden-input chooser fallback and fails at `errorBar` count `1` with the
+  original guard restored, so the coverage is discriminating.
+- Environment notes. `npm install` here runs on npm 9.8.1, which strips the
+  `libc` arrays the shipped lockfile carries; that churn is reverted and stays
+  out of the change. One run of the suite showed `Host did not start in time`
+  from the 15 s helper timeout; the rerun of the same file passed all four cases.
