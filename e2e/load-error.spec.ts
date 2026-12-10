@@ -93,6 +93,53 @@ test.describe('deck load failure copy', () => {
   );
 });
 
+test.describe('deck load failure recovery through the file chooser', () => {
+  test.use({ locale: 'en-US' });
+
+  test(
+    'loads the moved deck instead of refusing the chooser',
+    { tag: '@feature:editor-load-error' },
+    async ({ page }) => {
+      test.setTimeout(90_000);
+      const { directory, deckPath, host } = await startHostWithDeck(
+        'htmlppt-load-error-picker-'
+      );
+      try {
+        await page.goto(host.url);
+        await expect(errorBar(page)).toHaveCount(0);
+
+        // The hidden-input fallback is the branch Playwright can drive; the
+        // File System Access API path needs a real user gesture.
+        await page.addInitScript(() => {
+          const scope = window as unknown as Record<string, unknown>;
+          Object.defineProperty(scope, 'showOpenFilePicker', {
+            configurable: true,
+            value: undefined
+          });
+        });
+
+        const movedPath = join(directory, 'renamed-options.html');
+        await rename(deckPath, movedPath);
+        await page.reload();
+        await expect(errorBar(page)).toContainText('Could not read');
+
+        const chooser = page.waitForEvent('filechooser');
+        await page.getByTestId('deck-picker').click();
+        await (await chooser).setFiles(movedPath);
+
+        await expect(errorBar(page)).toHaveCount(0);
+        await expect(page.getByTestId('standalone-badge')).toBeVisible();
+        await expect(
+          page.frameLocator('iframe[title="Slide preview"]').locator('h1')
+        ).toContainText('Options deck');
+      } finally {
+        await host.stop();
+        await rm(directory, { recursive: true, force: true });
+      }
+    }
+  );
+});
+
 test.describe('deck load failure copy in zh-Hant', () => {
   test.use({ locale: 'zh-TW' });
 

@@ -1738,7 +1738,16 @@ export function App() {
         setOpenDeckError(t('path.saveIncomplete'));
         return;
       }
-      if (stateRef.current.conflict || stateRef.current.error) return;
+      // Same boundary as the path field: a deck that never loaded has nothing to
+      // protect, so its load error must not refuse the chooser that recovers
+      // from a moved file. A save error or a conflict still refuses to replace
+      // the document.
+      if (
+        stateRef.current.conflict ||
+        (stateRef.current.error && stateRef.current.status !== 'load-error')
+      ) {
+        return;
+      }
       await openStandaloneFile(picked.file, picked.handle);
     } catch (cause) {
       setOpenDeckError(
